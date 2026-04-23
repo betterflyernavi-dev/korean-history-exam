@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e27">
+<title>한국사 D-30 스터디</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', sans-serif; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #1e293b; }
+  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body class="bg-slate-950">
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+const EXAM_DATE = new Date('2026-05-23');
+
+// SVG Icon components
+const SvgIcon = ({ children, className = "w-5 h-5" }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">{children}</svg>
+);
+const Icon = {
+  Calendar: (p) => <SvgIcon {...p}><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></SvgIcon>,
+  BookOpen: (p) => <SvgIcon {...p}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></SvgIcon>,
+  FileText: (p) => <SvgIcon {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8M10 9H8"/></SvgIcon>,
+  AlertCircle: (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></SvgIcon>,
+  Home: (p) => <SvgIcon {...p}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></SvgIcon>,
+  Check: (p) => <SvgIcon {...p}><polyline points="20 6 9 17 4 12"/></SvgIcon>,
+  X: (p) => <SvgIcon {...p}><path d="M18 6 6 18M6 6l12 12"/></SvgIcon>,
+  ChevronRight: (p) => <SvgIcon {...p}><polyline points="9 18 15 12 9 6"/></SvgIcon>,
+  ChevronDown: (p) => <SvgIcon {...p}><polyline points="6 9 12 15 18 9"/></SvgIcon>,
+  Star: (p) => <SvgIcon {...p}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></SvgIcon>,
+  Target: (p) => <SvgIcon {...p}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></SvgIcon>,
+  Trophy: (p) => <SvgIcon {...p}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></SvgIcon>,
+  Flame: (p) => <SvgIcon {...p}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></SvgIcon>,
+  Sparkles: (p) => <SvgIcon {...p}><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></SvgIcon>,
+  Plus: (p) => <SvgIcon {...p}><path d="M12 5v14M5 12h14"/></SvgIcon>,
+  Trash: (p) => <SvgIcon {...p}><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></SvgIcon>,
+  Lightbulb: (p) => <SvgIcon {...p}><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></SvgIcon>,
+  Scroll: (p) => <SvgIcon {...p}><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></SvgIcon>,
+  Swords: (p) => <SvgIcon {...p}><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></SvgIcon>,
+};
+
+const ERAS = [
+  {
+    id: 'prehistoric', name: '선사시대', icon: '🗿', period: '구석기 ~ 철기',
+    color: 'from-stone-600 to-stone-800',
+    keywords: ['뗀석기', '간석기', '빗살무늬토기', '비파형동검', '고인돌', '세형동검'],
+    flow: '구석기(이동) → 신석기(농경 시작) → 청동기(계급 발생) → 철기(연맹왕국)',
+    tips: [
+      { title: '시대별 도구 한 줄 암기', body: '"구뗀-신간-청비-철세" — 구석기 뗀석기, 신석기 간석기, 청동기 비파형, 철기 세형동검!' },
+      { title: '신석기 = 정착의 시작', body: '농경·목축이 시작되며 빗살무늬토기에 곡식 저장. 움집에 살며 가락바퀴로 옷 만들어 입었어요.' },
+      { title: '청동기 = 계급의 탄생', body: '고인돌(지배층 무덤) + 비파형동검 + 미송리식 토기 = 청동기 3종 세트. "고비미"로 외워요!' },
+    ]
+  },
+  {
+    id: 'gojoseon', name: '고조선·연맹왕국', icon: '🏛️', period: 'BC 2333 ~ AD 3C',
+    color: 'from-amber-700 to-amber-900',
+    keywords: ['단군', '위만', '8조법', '영고', '동맹', '무천', '소도'],
+    flow: '단군조선 → 위만조선(BC 194) → 한 군현 설치(BC 108) → 부여·고구려·옥저·동예·삼한',
+    tips: [
+      { title: '제천행사 "부영-고동-예무-삼5"', body: '부여 영고(12월), 고구려 동맹(10월), 동예 무천(10월), 삼한 5월·10월 계절제. 리듬으로 외워요!' },
+      { title: '동예 풍속 "책족"', body: '책화(다른 부족 영역 침범 시 노비·소·말로 배상) + 족외혼. "책임지고 족외혼" 으로 기억!' },
+      { title: '옥저는 결혼이 특이', body: '민며느리제(어린 신부를 데려와 키워서 결혼) + 가족공동묘(뼈만 추려 한 곳에). "옥-민가" 옥저는 민가족!' },
+      { title: '삼한의 소도', body: '천군이 다스리는 신성지역. 죄인이 들어가도 잡지 못함 — 정치(신지·읍차)와 제사가 분리된 제정분리 사회!' },
+    ]
+  },
+  {
+    id: 'three-kingdoms', name: '삼국시대', icon: '⚔️', period: 'BC 1C ~ AD 7C',
+    color: 'from-red-700 to-red-900',
+    keywords: ['광개토대왕', '장수왕', '근초고왕', '진흥왕', '법흥왕', '한강 유역'],
+    flow: '4C 백제(근초고) → 5C 고구려(광개토·장수) → 6C 신라(진흥) — "백고신" 전성기 순서!',
+    tips: [
+      { title: '신라 왕 순서 "내눌자소-지법진"', body: '내물 → 눌지 → 자비 → 소지 → 지증 → 법흥 → 진흥. 7명만 외우면 신라 중앙집권화 끝!' },
+      { title: '진흥왕 4대 순수비', body: '북한산·창녕·황초령·마운령. "북창황마"로 한 방에! 한강 유역 차지 = 삼국 주도권 장악.' },
+      { title: '법흥왕 "법으로 흥하다"', body: '율령 반포 + 불교 공인(이차돈 순교) + 금관가야 병합 + 건원(독자 연호). 법흥왕은 "기초 다진 왕"!' },
+      { title: '광개토 vs 장수왕 헷갈릴 때', body: '광개토 = 영토 광활하게 개척(만주, 신라 구원). 장수왕 = 오래 살아(98세) 평양 천도·남하정책으로 충주 고구려비 세움!' },
+    ]
+  },
+  {
+    id: 'unified-silla', name: '남북국시대', icon: '🌗', period: '7C ~ 10C',
+    color: 'from-purple-700 to-purple-900',
+    keywords: ['신문왕', '대조영', '무왕', '문왕', '선왕', '해동성국', '9주 5소경'],
+    flow: '통일신라(676) — 신문왕 체제 정비 / 발해(698) — 대조영 건국 → 선왕 "해동성국"',
+    tips: [
+      { title: '신문왕 = "문(門)을 새로 연 왕"', body: '김흠돌의 난 진압 → 9주5소경, 관료전 지급·녹읍 폐지, 국학 설치. 진골 견제 + 왕권 강화!' },
+      { title: '발해 왕 "대무문선"', body: '대조영(건국) → 무왕(장문휴 산둥반도 공격) → 문왕(상경 천도, 친당) → 선왕(해동성국, 5경15부62주). 4명만 기억!' },
+      { title: '발해는 고구려 계승', body: '일본에 보낸 국서에 "고려 국왕"으로 자칭. 온돌·굴식돌방무덤(정혜공주묘)·이불병좌상 — 모두 고구려 양식!' },
+      { title: '후삼국 연도 "9백0궁1태8"', body: '900년 견훤 후백제, 901년 궁예 후고구려, 918년 왕건 고려. 1년·17년 차이로 이어진다!' },
+    ]
+  },
+  {
+    id: 'goryeo', name: '고려', icon: '🏯', period: '918 ~ 1392',
+    color: 'from-emerald-700 to-emerald-900',
+    keywords: ['태조', '광종', '성종', '서희', '강감찬', '윤관', '무신정변', '삼별초'],
+    flow: '태조(훈요10조) → 광종(노비안검·과거) → 성종(최승로 시무28조) → 무신정변(1170) → 원 간섭기 → 공민왕 개혁',
+    tips: [
+      { title: '광종 = "광 내려고 개혁"', body: '노비안검법(호족 약화) + 과거제(쌍기 건의) + 공복 제정 + 칭제건원(광덕·준풍). 호족 숙청 = 왕권 강화!' },
+      { title: '거란 3차 침입 "서양강"', body: '1차 서희(강동6주 획득), 2차 양규(흥화진), 3차 강감찬(귀주대첩 1019). 외교+전투의 모범 답안!' },
+      { title: '무신 권력기구 변천', body: '중방(정중부) → 도방(경대승·최충헌) → 교정도감(최충헌, 최고 권력) → 정방(최우, 인사권) + 삼별초(군사). "중도교정삼" 순!' },
+      { title: '공민왕 개혁 "쌍기전요반"', body: '쌍성총관부 수복(1356) + 기철 숙청 + 전민변정도감(신돈) + 요동 정벌 + 반원자주. 친원파 척결의 대명사!' },
+      { title: '문화재 시대 구분 팁', body: '"고려" = 청자·팔만대장경·직지(1377, 세계 최고 금속활자)·상감기법. 조선과 헷갈리지 마세요!' },
+    ]
+  },
+  {
+    id: 'early-joseon', name: '조선 전기', icon: '👑', period: '1392 ~ 1592',
+    color: 'from-blue-700 to-blue-900',
+    keywords: ['태종', '세종', '세조', '성종', '경국대전', '4군6진', '4대 사화'],
+    flow: '태조(건국) → 태종(왕권) → 세종(문화 황금기) → 세조(경국대전 시작) → 성종(완성) → 4대 사화',
+    tips: [
+      { title: '4대 사화 "무갑기을"', body: '무오(1498, 김종직 조의제문) → 갑자(1504, 폐비 윤씨) → 기묘(1519, 조광조) → 을사(1545, 외척 대윤·소윤). 50년에 4번!' },
+      { title: '조광조 개혁 "현위소향"', body: '현량과 + 위훈삭제 + 소격서 폐지 + 향약 보급. 너무 급진적이라 기묘사화로 사사됨. "현위소향" 4글자!' },
+      { title: '세종의 위업 "훈측앙혼4·6"', body: '훈민정음 + 측우기 + 앙부일구 + 혼천의 + 4군(최윤덕)·6진(김종서). 과학·국방·문자 다 잡은 왕!' },
+      { title: '왕권 vs 신권 "직계 vs 의정부"', body: '6조 직계제 = 왕권 강화(태종·세조). 의정부 서사제 = 신권 강화(세종·성종). 정조는 다시 직계제!' },
+    ]
+  },
+  {
+    id: 'late-joseon', name: '조선 후기', icon: '🛕', period: '1592 ~ 1863',
+    color: 'from-indigo-700 to-indigo-900',
+    keywords: ['임진왜란', '병자호란', '대동법', '균역법', '영조', '정조', '세도정치', '실학'],
+    flow: '임진왜란(1592) → 병자호란(1636) → 대동법 확대 → 영조(탕평) → 정조(개혁) → 세도정치(1800~)',
+    tips: [
+      { title: '대동법 확대 "광인숙효"', body: '광해군(경기) → 인조(강원) → 효종(충청) → 숙종(전국 시행 1708). 100년에 걸쳐 완성! 공납 → 쌀·포·돈으로!' },
+      { title: '영조 "탕평·균역·청계천"', body: '탕평책(완론탕평) + 균역법(군포 1필) + 신문고 부활 + 청계천 준설 + 속대전. "탕균신청속" 5가지!' },
+      { title: '정조 "규장장수신화"', body: '규장각 + 장용영(친위대) + 수원화성 + 신해통공(시전 금난전권 폐지) + 화성 행차. 친위 개혁의 결정판!' },
+      { title: '실학 3파 "농상국"', body: '중농학파(유형원·이익·정약용 — 토지 개혁), 중상학파(유수원·홍대용·박지원·박제가 — 상공업), 국학(안정복·유득공·김정호).' },
+      { title: '세도정치 60년', body: '순조·헌종·철종 시기(1800~1863). 안동 김씨 + 풍양 조씨가 비변사 장악. 삼정의 문란 → 홍경래의 난(1811), 임술농민봉기(1862)!' },
+    ]
+  },
+  {
+    id: 'modern', name: '근대 (개항기)', icon: '⚓', period: '1863 ~ 1910',
+    color: 'from-orange-700 to-orange-900',
+    keywords: ['흥선대원군', '강화도조약', '임오군란', '갑신정변', '동학', '갑오개혁', '을사늑약'],
+    flow: '대원군(1863) → 강화도조약(1876) → 임오(1882) → 갑신(1884) → 동학·갑오(1894) → 을미(1895) → 대한제국(1897) → 을사(1905) → 한일병합(1910)',
+    tips: [
+      { title: '대원군 "왕경원호서당"', body: '왕권 강화 + 경복궁 중건 + 원납전·당백전 + 호포제 + 서원 철폐(47개만 남김) + 당쟁 정리. 안으로 강화, 밖으로 통상수교거부!' },
+      { title: '임오군란 vs 갑신정변', body: '임오(1882) = 구식 군대 차별 → 청 개입 → 제물포조약. 갑신(1884) = 급진개화파 우정총국 → 3일 천하 → 청·일 톈진조약. "임구갑급"!' },
+      { title: '갑신정변 주역 "김박서홍서"', body: '김옥균·박영효·서광범·홍영식·서재필. 14개조 정강 — 청 사대 폐지, 인민 평등권, 지조법 개정!' },
+      { title: '갑오·을미 개혁 핵심', body: '1차 갑오(군국기무처): 신분제·과거제 폐지, 도량형 통일. 2차 갑오(홍범14조). 을미(1895): 단발령·태양력·종두법. "신과도홍단태종"!' },
+      { title: '독립협회 "만관헌"', body: '만민공동회 + 관민공동회(헌의6조) + 헌의6조. 1898년 대한제국 시기 자주민권운동의 정점!' },
+    ]
+  },
+  {
+    id: 'colonial-modern', name: '일제강점기·현대', icon: '🇰🇷', period: '1910 ~ 현재',
+    color: 'from-rose-700 to-rose-900',
+    keywords: ['3·1운동', '임시정부', '봉오동·청산리', '광복', '6·25', '4·19', '5·18', '6월항쟁'],
+    flow: '무단통치(1910s) → 문화통치(1920s) → 민족말살(1930s~) → 광복(1945) → 정부수립(1948) → 6·25(1950) → 4·19(1960) → 유신(1972) → 6월항쟁(1987)',
+    tips: [
+      { title: '일제 통치 "무문민"', body: '1910년대 무단통치(헌병경찰, 토지조사, 회사령 허가제) → 1920년대 문화통치(보통경찰, 산미증식, 회사령 신고제) → 1930년대 민족말살(황국신민, 창씨개명, 국가총동원법 1938)!' },
+      { title: '독립군 부대 "봉청간자"', body: '봉오동(홍범도, 1920.6) → 청산리(김좌진+홍범도, 1920.10) → 간도참변·자유시참변(1921). 시간 순서 꼭 외워요!' },
+      { title: '의열 단체 "의한"', body: '의열단(김원봉, 1919, 신채호 조선혁명선언) + 한인애국단(김구, 1931, 이봉창·윤봉길). "의김한김" 단장 모두 김씨!' },
+      { title: '광복 직후 사건 순서', body: '8·15광복(1945) → 모스크바 3상회의(1945.12) → 미소공동위원회 → 좌우합작운동 → 5·10총선거(1948) → 정부수립(1948.8.15) → 반민특위(1948).' },
+      { title: '민주화 운동 연도 "4·19 / 5·18 / 6·10"', body: '4·19혁명(1960, 이승만 하야) → 5·18민주화운동(1980) → 6월민주항쟁(1987, 6·29선언, 직선제 개헌). 헌법 개정 횟수 9차까지!' },
+    ]
+  }
+];
+
+const TIMELINE = [
+  { day: 1, era: 'prehistoric', topic: '구석기·신석기' },
+  { day: 2, era: 'prehistoric', topic: '청동기·철기' },
+  { day: 3, era: 'gojoseon', topic: '고조선·위만조선' },
+  { day: 4, era: 'gojoseon', topic: '부여·고구려·옥저·동예' },
+  { day: 5, era: 'gojoseon', topic: '삼한 / 1주차 복습' },
+  { day: 6, era: 'three-kingdoms', topic: '고구려 발전사' },
+  { day: 7, era: 'three-kingdoms', topic: '백제 발전사' },
+  { day: 8, era: 'three-kingdoms', topic: '신라 + 가야' },
+  { day: 9, era: 'three-kingdoms', topic: '삼국 문화·대외관계' },
+  { day: 10, era: 'unified-silla', topic: '통일신라 체제' },
+  { day: 11, era: 'unified-silla', topic: '발해사 정리' },
+  { day: 12, era: 'unified-silla', topic: '후삼국 / 2주차 복습' },
+  { day: 13, era: 'goryeo', topic: '고려 초기 (태조~성종)' },
+  { day: 14, era: 'goryeo', topic: '고려 중기 (문벌·무신)' },
+  { day: 15, era: 'goryeo', topic: '대외 항쟁 (거란·여진·몽골)' },
+  { day: 16, era: 'goryeo', topic: '원 간섭기·공민왕' },
+  { day: 17, era: 'early-joseon', topic: '조선 건국·왕권 정비' },
+  { day: 18, era: 'early-joseon', topic: '세종~성종 / 통치체제' },
+  { day: 19, era: 'early-joseon', topic: '4대 사화·붕당' },
+  { day: 20, era: 'early-joseon', topic: '왜란·호란' },
+  { day: 21, era: 'late-joseon', topic: '수취체제 변화 (대동·균역)' },
+  { day: 22, era: 'late-joseon', topic: '영조·정조 개혁' },
+  { day: 23, era: 'late-joseon', topic: '세도정치·실학' },
+  { day: 24, era: 'modern', topic: '대원군·개항' },
+  { day: 25, era: 'modern', topic: '임오·갑신·동학' },
+  { day: 26, era: 'modern', topic: '갑오·을미·대한제국' },
+  { day: 27, era: 'modern', topic: '국권 피탈·항일운동' },
+  { day: 28, era: 'colonial-modern', topic: '일제강점기 통치·저항' },
+  { day: 29, era: 'colonial-modern', topic: '광복~현대 정치사' },
+  { day: 30, era: 'colonial-modern', topic: '실전 모의고사 + 총정리' },
+];
+
+const QUESTIONS = [
+  { id: 'q1', era: 'prehistoric', question: '다음 유물이 사용된 시대의 모습으로 옳은 것은?\n(빗살무늬토기 / 갈돌과 갈판 / 가락바퀴)', options: ['반달돌칼로 벼를 수확하였다', '주로 동굴이나 막집에서 거주하였다', '농경과 목축이 시작되었다', '거푸집을 이용해 청동기를 제작하였다'], answer: 2, explanation: '제시 유물은 모두 신석기 시대 유물. 신석기는 농경·목축이 시작되며 정착생활(움집)을 한 시대! ① 청동기, ② 구석기, ④ 청동기/초기철기.' },
+  { id: 'q2', era: 'prehistoric', question: '청동기 시대의 특징으로 옳지 않은 것은?', options: ['고인돌이 만들어졌다', '비파형 동검이 사용되었다', '계급이 발생하였다', '명도전을 사용해 중국과 교역하였다'], answer: 3, explanation: '명도전·반량전은 철기 시대의 화폐로, 중국과의 교역을 보여주는 유물! 청동기는 고비미(고인돌·비파형동검·미송리식토기) 3종 세트.' },
+  { id: 'q3', era: 'gojoseon', question: '(가) 나라에 대한 설명으로 옳은 것은?\n"매년 12월에는 영고라는 제천행사를 열어 하늘에 제사 지내고…"', options: ['소도라는 신성지역이 있었다', '민며느리제라는 혼인 풍습이 있었다', '여러 가(加)들이 별도로 사출도를 다스렸다', '책화라는 풍습이 있었다'], answer: 2, explanation: '영고 = 부여! 부여는 5부족 연맹체로 마가·우가·저가·구가가 각자 사출도를 다스림. ① 삼한, ② 옥저, ④ 동예.' },
+  { id: 'q4', era: 'gojoseon', question: '동예와 관련된 풍습을 모두 고른 것은?\nㄱ. 책화  ㄴ. 무천  ㄷ. 동맹  ㄹ. 족외혼', options: ['ㄱ, ㄴ, ㄷ', 'ㄱ, ㄴ, ㄹ', 'ㄴ, ㄷ, ㄹ', 'ㄱ, ㄷ, ㄹ'], answer: 1, explanation: '동예 = 책화 + 무천(10월) + 족외혼! 동맹은 고구려의 제천행사. "책무족" 동예 3종 세트로 외워요.' },
+  { id: 'q5', era: 'three-kingdoms', question: '다음 업적을 남긴 신라 왕은?\n• 율령 반포  • 불교 공인  • 금관가야 병합  • 건원 연호 사용', options: ['지증왕', '법흥왕', '진흥왕', '진평왕'], answer: 1, explanation: '율령·불교·연호·금관가야 = 모두 법흥왕! "법으로 흥하다" — 통치 기반을 법제화한 왕. 진흥왕은 한강 차지·대가야 병합·순수비!' },
+  { id: 'q6', era: 'three-kingdoms', question: '광개토대왕의 업적이 아닌 것은?', options: ['신라에 침입한 왜를 격퇴하였다', '후연을 격파하고 요동을 차지하였다', '평양으로 천도하여 남하정책을 추진하였다', '"영락" 연호를 사용하였다'], answer: 2, explanation: '평양 천도(427)는 장수왕! 광개토는 영토를 광활하게 개척, 장수왕은 오래 살아 평양 천도·충주 고구려비. 헷갈리기 쉬워요!' },
+  { id: 'q7', era: 'unified-silla', question: '신문왕의 정책으로 옳지 않은 것은?', options: ['김흠돌의 난을 진압하였다', '9주 5소경 체제를 정비하였다', '독서삼품과를 실시하였다', '관료전을 지급하고 녹읍을 폐지하였다'], answer: 2, explanation: '독서삼품과 = 원성왕(788) 시기! 신문왕은 김흠돌 진압, 9주5소경, 관료전·녹읍 폐지, 국학 설치. "흠9관국"으로 외우세요.' },
+  { id: 'q8', era: 'unified-silla', question: '발해에 대한 설명으로 옳은 것은?', options: ['장보고가 청해진을 설치하였다', '대조영이 동모산에서 건국하였다', '계림도독부가 설치되었다', '독서삼품과로 인재를 등용하였다'], answer: 1, explanation: '발해는 698년 대조영이 동모산에서 건국! 고구려 유민 + 말갈족. 일본에 보낸 국서에서 "고려 국왕"이라 칭함 = 고구려 계승!' },
+  { id: 'q9', era: 'goryeo', question: '광종의 정책으로 옳은 것은?', options: ['훈요 10조를 남겼다', '시무 28조를 받아들였다', '노비안검법을 시행하였다', '전민변정도감을 설치하였다'], answer: 2, explanation: '광종은 노비안검법(호족 약화) + 과거제(쌍기) + 공복 제정 + 칭제건원! ① 태조, ② 성종(최승로), ④ 공민왕(신돈).' },
+  { id: 'q10', era: 'goryeo', question: '거란의 침입과 관련된 인물을 시기 순서대로 나열한 것은?', options: ['서희 → 양규 → 강감찬', '강감찬 → 서희 → 양규', '양규 → 서희 → 강감찬', '서희 → 강감찬 → 양규'], answer: 0, explanation: '1차(993) 서희의 외교담판 → 강동6주 획득 / 2차(1010) 양규의 분전 / 3차(1019) 강감찬 귀주대첩! "서양강" 순서.' },
+  { id: 'q11', era: 'goryeo', question: '공민왕의 개혁 정책이 아닌 것은?', options: ['쌍성총관부를 공격하여 철령 이북을 회복하였다', '기철 등 친원파를 숙청하였다', '전민변정도감을 설치하여 신돈을 등용하였다', '과전법을 시행하여 토지 제도를 개혁하였다'], answer: 3, explanation: '과전법은 1391년 공양왕 때(이성계·정도전 주도)! 공민왕은 쌍성·기철·전민변정·요동정벌·반원자주.' },
+  { id: 'q12', era: 'early-joseon', question: '다음 사건들을 일어난 순서대로 나열한 것은?\nㄱ. 무오사화  ㄴ. 기묘사화  ㄷ. 갑자사화  ㄹ. 을사사화', options: ['ㄱ - ㄷ - ㄴ - ㄹ', 'ㄱ - ㄴ - ㄷ - ㄹ', 'ㄷ - ㄱ - ㄴ - ㄹ', 'ㄱ - ㄷ - ㄹ - ㄴ'], answer: 0, explanation: '"무갑기을" — 무오(1498) → 갑자(1504) → 기묘(1519) → 을사(1545)! 50년 동안 사림이 4번 화를 당함.' },
+  { id: 'q13', era: 'early-joseon', question: '세종 대의 업적으로 옳지 않은 것은?', options: ['훈민정음을 창제·반포하였다', '4군 6진을 개척하였다', '경국대전을 완성하였다', '측우기, 앙부일구를 제작하였다'], answer: 2, explanation: '경국대전은 세조 때 시작 → 성종 때 완성(1485)! 세종은 훈민정음·4군6진·과학기구·집현전·칠정산.' },
+  { id: 'q14', era: 'late-joseon', question: '대동법에 대한 설명으로 옳지 않은 것은?', options: ['공납을 쌀·포·돈으로 납부하게 하였다', '광해군 때 경기도에서 처음 시행되었다', '공인이 등장하여 상품화폐경제 발달에 기여하였다', '균역법과 함께 영조 때 전국에서 동시에 시행되었다'], answer: 3, explanation: '대동법은 광해군(경기)→인조(강원)→효종(충청)→숙종(1708 전국)으로 100년에 걸쳐 확대! 균역법(1750)과 시기·내용 모두 다름.' },
+  { id: 'q15', era: 'late-joseon', question: '정조의 정책으로 옳은 것을 모두 고른 것은?\nㄱ. 규장각 설치  ㄴ. 장용영 창설  ㄷ. 균역법 시행  ㄹ. 신해통공 단행', options: ['ㄱ, ㄴ, ㄷ', 'ㄱ, ㄴ, ㄹ', 'ㄱ, ㄷ, ㄹ', 'ㄴ, ㄷ, ㄹ'], answer: 1, explanation: '균역법(1750)은 영조! 정조는 "규장장수신화" — 규장각·장용영·수원화성·신해통공(1791, 시전 금난전권 폐지)·화성 행차.' },
+  { id: 'q16', era: 'modern', question: '다음 사건을 일어난 순서대로 나열한 것은?\nㄱ. 갑신정변  ㄴ. 임오군란  ㄷ. 강화도조약  ㄹ. 동학농민운동', options: ['ㄷ - ㄴ - ㄱ - ㄹ', 'ㄷ - ㄱ - ㄴ - ㄹ', 'ㄴ - ㄷ - ㄱ - ㄹ', 'ㄷ - ㄴ - ㄹ - ㄱ'], answer: 0, explanation: '강화도조약(1876) → 임오군란(1882) → 갑신정변(1884) → 동학농민운동(1894). 18년 안에 모두 발생! 외세 침투의 가속.' },
+  { id: 'q17', era: 'modern', question: '제1차 갑오개혁의 내용으로 옳은 것은?', options: ['단발령을 시행하였다', '신분제·과거제를 폐지하였다', '대한국 국제를 반포하였다', '태양력을 채택하였다'], answer: 1, explanation: '1차 갑오(군국기무처) = 신분제·과거제 폐지, 도량형 통일! ①·④ 을미개혁(1895), ③ 대한제국 광무개혁(1899).' },
+  { id: 'q18', era: 'modern', question: '독립협회의 활동이 아닌 것은?', options: ['만민공동회 개최', '독립문 건립', '관민공동회와 헌의 6조', '대한국 국제 반포'], answer: 3, explanation: '대한국 국제(1899)는 고종이 독립협회 해산 후 반포한 전제군주제 헌법! 독립협회는 자주국권·자유민권·자강개혁의 3대 활동.' },
+  { id: 'q19', era: 'colonial-modern', question: '1920년대 일제의 통치 정책으로 옳은 것은?', options: ['헌병경찰제를 시행하였다', '회사령을 제정하여 회사 설립을 허가제로 하였다', '산미증식계획을 시행하였다', '국가총동원법을 제정하였다'], answer: 2, explanation: '1920년대 = 문화통치 + 산미증식계획(쌀 수탈)! ①·② 1910년대 무단통치, ④ 1938년 민족말살기.' },
+  { id: 'q20', era: 'colonial-modern', question: '봉오동·청산리 전투에 대한 설명으로 옳은 것은?', options: ['1920년 봉오동(홍범도) → 청산리(김좌진·홍범도) 순서로 발생', '청산리 전투는 의열단이 주도하였다', '한인애국단의 의거 활동의 일환이다', '광복군의 국내 진공작전이다'], answer: 0, explanation: '1920년 6월 봉오동(홍범도) → 10월 청산리(북로군정서 김좌진 + 대한독립군 홍범도)! 이후 간도참변(1920) → 자유시참변(1921).' },
+  { id: 'q21', era: 'colonial-modern', question: '다음 사건을 일어난 순서대로 나열한 것은?\nㄱ. 4·19혁명  ㄴ. 6월 민주항쟁  ㄷ. 5·18 민주화운동  ㄹ. 유신헌법 제정', options: ['ㄱ - ㄹ - ㄷ - ㄴ', 'ㄱ - ㄷ - ㄹ - ㄴ', 'ㄹ - ㄱ - ㄷ - ㄴ', 'ㄱ - ㄹ - ㄴ - ㄷ'], answer: 0, explanation: '4·19(1960) → 유신(1972) → 5·18(1980) → 6월항쟁(1987). 27년 동안의 한국 민주화 여정!' },
+];
+
+const COMPARISONS = [
+  { id: 'cmp1', title: '4군 6진 vs 동북 9성', items: [{ left: '4군 6진', right: '동북 9성', leftDesc: '조선 세종 / 최윤덕(4군) + 김종서(6진) / 압록강~두만강 영토 확정', rightDesc: '고려 예종 / 윤관 별무반 / 여진 정벌 후 1년 만에 반환' }] },
+  { id: 'cmp2', title: '갑신정변(1884) vs 갑오개혁(1894)', items: [{ left: '갑신정변', right: '갑오개혁', leftDesc: '급진개화파(김옥균) 위로부터의 정변 / 14개조 정강 / 청 개입으로 3일 천하', rightDesc: '군국기무처 주도 제도 개혁 / 신분제·과거제 폐지 / 일본 영향 + 동학 요구 일부 수용' }] },
+  { id: 'cmp3', title: '대동법 vs 균역법', items: [{ left: '대동법', right: '균역법', leftDesc: '광해군~숙종 / 공납 → 쌀·포·돈 / 토지 1결당 12두 / 공인 등장', rightDesc: '영조 1750 / 군포 2필 → 1필 / 결작·선무군관포·어염세로 보충' }] },
+  { id: 'cmp4', title: '6조 직계제 vs 의정부 서사제', items: [{ left: '6조 직계제', right: '의정부 서사제', leftDesc: '왕권 강화 / 6조가 왕에게 직접 보고 / 태종·세조·정조', rightDesc: '신권 강화 / 의정부가 6조 보고 검토 후 왕에게 / 세종·성종' }] },
+  { id: 'cmp5', title: '환국 3종 (숙종)', items: [{ left: '경신환국(1680)', right: '기사환국(1689) / 갑술환국(1694)', leftDesc: '서인 집권 (남인 축출) — 허적·윤휴 사사', rightDesc: '기사: 남인 집권(장희빈 아들 원자 책봉) / 갑술: 서인 재집권(인현왕후 복위)' }] },
+  { id: 'cmp6', title: '광개토대왕 vs 장수왕', items: [{ left: '광개토대왕', right: '장수왕', leftDesc: '영토 광활하게 개척 / 신라 구원(왜 격퇴) / "영락" 연호 / 만주 진출', rightDesc: '평양 천도(427) / 남하정책 / 충주 고구려비 / 백제 한성 함락(475)' }] },
+];
+
+// Storage helpers using localStorage
+const loadStorage = (key) => {
+  try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : null; } catch (e) { return null; }
+};
+const saveStorage = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+};
+
+function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [progress, setProgress] = useState({});
+  const [quizResults, setQuizResults] = useState({});
+  const [wrongNotes, setWrongNotes] = useState([]);
+  const [expandedEra, setExpandedEra] = useState(null);
+  const [selectedEraQuiz, setSelectedEraQuiz] = useState('all');
+  const [activeQuestion, setActiveQuestion] = useState(null);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [newNote, setNewNote] = useState('');
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const dDay = Math.ceil((EXAM_DATE - today) / (1000 * 60 * 60 * 24));
+  const totalDays = 30;
+  const elapsedDays = totalDays - dDay;
+
+  useEffect(() => {
+    const p = loadStorage('study-progress'); if (p) setProgress(p);
+    const q = loadStorage('quiz-results'); if (q) setQuizResults(q);
+    const n = loadStorage('wrong-notes'); if (n) setWrongNotes(n);
+  }, []);
+
+  const saveProgress = (np) => { setProgress(np); saveStorage('study-progress', np); };
+  const saveQuizResults = (nr) => { setQuizResults(nr); saveStorage('quiz-results', nr); };
+  const saveNotes = (nn) => { setWrongNotes(nn); saveStorage('wrong-notes', nn); };
+
+  const toggleDay = (day) => saveProgress({ ...progress, [day]: !progress[day] });
+
+  const submitAnswer = (q, optionIdx) => {
+    setSelectedAnswer(optionIdx);
+    const correct = optionIdx === q.answer;
+    const newResults = { ...quizResults, [q.id]: { attempted: true, correct, attempts: (quizResults[q.id]?.attempts || 0) + 1 } };
+    saveQuizResults(newResults);
+    if (!correct && !wrongNotes.find(n => n.questionId === q.id)) {
+      const note = { id: Date.now(), questionId: q.id, type: 'auto', content: q.question.split('\n')[0], explanation: q.explanation, era: q.era, createdAt: new Date().toISOString() };
+      saveNotes([note, ...wrongNotes]);
+    }
+  };
+
+  const addManualNote = () => {
+    if (!newNote.trim()) return;
+    saveNotes([{ id: Date.now(), type: 'manual', content: newNote, createdAt: new Date().toISOString() }, ...wrongNotes]);
+    setNewNote('');
+  };
+
+  const deleteNote = (id) => saveNotes(wrongNotes.filter(n => n.id !== id));
+
+  const completedDays = Object.values(progress).filter(Boolean).length;
+  const progressPct = Math.round((completedDays / totalDays) * 100);
+  const totalQuestions = QUESTIONS.length;
+  const attempted = Object.keys(quizResults).length;
+  const correct = Object.values(quizResults).filter(r => r.correct).length;
+  const todayMission = TIMELINE.find(t => t.day === Math.max(1, Math.min(30, elapsedDays + 1)));
+  const filteredQuestions = selectedEraQuiz === 'all' ? QUESTIONS : QUESTIONS.filter(q => q.era === selectedEraQuiz);
+  const getEraName = (id) => ERAS.find(e => e.id === id)?.name || id;
+  const getEraIcon = (id) => ERAS.find(e => e.id === id)?.icon || '📖';
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100">
+      <div className="border-b border-amber-500/20 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-xl shadow-lg shadow-amber-500/20">
+              <Icon.Scroll className="w-5 h-5 text-slate-950" />
+            </div>
+            <div>
+              <h1 className="font-bold text-lg tracking-tight">한국사능력검정시험</h1>
+              <p className="text-xs text-amber-400/80">심화 D-30 스터디</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-3xl font-black text-amber-400 leading-none">D-{dDay}</div>
+            <div className="text-xs text-slate-400 mt-1">2026.05.23 (토)</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 pt-4">
+        <div className="flex gap-1 overflow-x-auto pb-2 scrollbar-hide">
+          {[
+            { id: 'dashboard', label: '대시보드', icon: Icon.Home },
+            { id: 'calendar', label: '30일 캘린더', icon: Icon.Calendar },
+            { id: 'theory', label: '시대별 이론', icon: Icon.BookOpen },
+            { id: 'quiz', label: '기출문제', icon: Icon.FileText },
+            { id: 'notes', label: '오답노트', icon: Icon.AlertCircle },
+          ].map(tab => {
+            const TabIcon = tab.icon;
+            return (
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm whitespace-nowrap transition-all ${activeTab === tab.id ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-500/30' : 'bg-slate-900/50 text-slate-400 hover:text-amber-400 hover:bg-slate-800/50 border border-slate-800'}`}>
+                <TabIcon className="w-4 h-4" />{tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 py-6">
+        {activeTab === 'dashboard' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-gradient-to-br from-amber-900/40 to-slate-900/60 border border-amber-500/30 rounded-2xl p-6 backdrop-blur">
+                <div className="flex items-center justify-between mb-3"><Icon.Target className="w-5 h-5 text-amber-400" /><span className="text-xs text-amber-400/60">학습 진도</span></div>
+                <div className="text-4xl font-black text-amber-400">{progressPct}%</div>
+                <div className="text-sm text-slate-400 mt-1">{completedDays} / {totalDays}일 완료</div>
+                <div className="mt-3 h-2 bg-slate-800 rounded-full overflow-hidden"><div className="h-full bg-gradient-to-r from-amber-500 to-amber-400 transition-all duration-500" style={{ width: `${progressPct}%` }} /></div>
+              </div>
+              <div className="bg-gradient-to-br from-emerald-900/40 to-slate-900/60 border border-emerald-500/30 rounded-2xl p-6 backdrop-blur">
+                <div className="flex items-center justify-between mb-3"><Icon.Trophy className="w-5 h-5 text-emerald-400" /><span className="text-xs text-emerald-400/60">정답률</span></div>
+                <div className="text-4xl font-black text-emerald-400">{attempted > 0 ? Math.round((correct / attempted) * 100) : 0}%</div>
+                <div className="text-sm text-slate-400 mt-1">{correct} / {attempted}문제 정답</div>
+                <div className="text-xs text-slate-500 mt-3">총 {totalQuestions}문제 중 {attempted}문제 풀이</div>
+              </div>
+              <div className="bg-gradient-to-br from-rose-900/40 to-slate-900/60 border border-rose-500/30 rounded-2xl p-6 backdrop-blur">
+                <div className="flex items-center justify-between mb-3"><Icon.Flame className="w-5 h-5 text-rose-400" /><span className="text-xs text-rose-400/60">남은 시간</span></div>
+                <div className="text-4xl font-black text-rose-400">D-{dDay}</div>
+                <div className="text-sm text-slate-400 mt-1">시험까지 {dDay}일</div>
+                <div className="text-xs text-slate-500 mt-3">하루 평균 {Math.ceil((30 - completedDays) / Math.max(dDay, 1))}일치 학습 필요</div>
+              </div>
+            </div>
+
+            {todayMission && dDay > 0 && (
+              <div className="bg-gradient-to-r from-slate-900 to-slate-900/50 border border-amber-500/30 rounded-2xl p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2"><Icon.Sparkles className="w-4 h-4 text-amber-400" /><span className="text-xs text-amber-400 font-semibold tracking-wider">오늘의 미션 · DAY {todayMission.day}</span></div>
+                    <h3 className="text-2xl font-bold mb-2">{getEraIcon(todayMission.era)} {todayMission.topic}</h3>
+                    <p className="text-slate-400 text-sm">{getEraName(todayMission.era)} 단원을 학습하고, 관련 기출문제를 풀어보세요!</p>
+                  </div>
+                  <button onClick={() => { setActiveTab('theory'); setExpandedEra(todayMission.era); }} className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold rounded-lg whitespace-nowrap transition-colors flex items-center gap-1">학습 시작 <Icon.ChevronRight className="w-4 h-4" /></button>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+              <h3 className="font-bold mb-4 flex items-center gap-2"><Icon.Star className="w-5 h-5 text-amber-400" />시대별 학습 현황</h3>
+              <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
+                {ERAS.map(era => {
+                  const eraQuestions = QUESTIONS.filter(q => q.era === era.id);
+                  const eraCorrect = eraQuestions.filter(q => quizResults[q.id]?.correct).length;
+                  const eraDays = TIMELINE.filter(t => t.era === era.id);
+                  const eraDone = eraDays.filter(t => progress[t.day]).length;
+                  return (
+                    <div key={era.id} className="bg-slate-950/50 rounded-lg p-3 border border-slate-800/50">
+                      <div className="text-xl mb-1">{era.icon}</div>
+                      <div className="text-xs text-slate-400 mb-1 leading-tight">{era.name}</div>
+                      <div className="text-xs"><span className="text-amber-400">{eraDone}/{eraDays.length}일</span>{eraQuestions.length > 0 && <span className="text-emerald-400 ml-1">·{eraCorrect}/{eraQuestions.length}</span>}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'calendar' && (
+          <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold flex items-center gap-2"><Icon.Calendar className="w-5 h-5 text-amber-400" />30일 학습 로드맵</h2>
+              <div className="text-sm text-slate-400">완료: <span className="text-amber-400 font-bold">{completedDays}/{totalDays}</span></div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+              {TIMELINE.map(item => {
+                const era = ERAS.find(e => e.id === item.era);
+                const isDone = progress[item.day];
+                const isToday = item.day === elapsedDays + 1;
+                return (
+                  <button key={item.day} onClick={() => toggleDay(item.day)}
+                    className={`group text-left p-4 rounded-xl border transition-all relative overflow-hidden ${isDone ? 'bg-amber-500/10 border-amber-500/40 hover:border-amber-500/60' : isToday ? 'bg-slate-800/80 border-amber-500/60 ring-2 ring-amber-500/20' : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'}`}>
+                    {isDone && <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center"><Icon.Check className="w-3 h-3 text-slate-950" /></div>}
+                    {isToday && !isDone && <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-amber-500 text-[9px] font-bold text-slate-950">TODAY</div>}
+                    <div className="text-xs font-semibold text-amber-400/80 mb-1">DAY {item.day}</div>
+                    <div className="text-2xl mb-1">{era?.icon}</div>
+                    <div className="text-sm font-medium leading-tight">{item.topic}</div>
+                    <div className="text-xs text-slate-500 mt-2">{era?.name}</div>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-slate-500 mt-4 text-center">💡 학습을 마친 날짜를 탭하면 완료 표시됩니다</p>
+          </div>
+        )}
+
+        {activeTab === 'theory' && (
+          <div className="space-y-4">
+            {ERAS.map(era => {
+              const isExpanded = expandedEra === era.id;
+              return (
+                <div key={era.id} className="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden">
+                  <button onClick={() => setExpandedEra(isExpanded ? null : era.id)} className="w-full p-5 flex items-center justify-between hover:bg-slate-900/80 transition-colors text-left">
+                    <div className="flex items-center gap-4 flex-1 min-w-0">
+                      <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${era.color} flex items-center justify-center text-2xl shadow-lg shrink-0`}>{era.icon}</div>
+                      <div className="min-w-0"><h3 className="font-bold text-lg">{era.name}</h3><p className="text-xs text-slate-400">{era.period}</p></div>
+                    </div>
+                    <Icon.ChevronDown className={`w-5 h-5 text-slate-500 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isExpanded && (
+                    <div className="px-5 pb-5 border-t border-slate-800/50">
+                      <div className="mt-5 mb-5">
+                        <h4 className="text-xs font-bold text-amber-400 mb-2 tracking-wider">📌 핵심 키워드</h4>
+                        <div className="flex flex-wrap gap-2">{era.keywords.map(kw => <span key={kw} className="px-3 py-1 rounded-full bg-slate-800/80 text-amber-100 text-xs border border-amber-500/20">{kw}</span>)}</div>
+                      </div>
+                      <div className="mb-5">
+                        <h4 className="text-xs font-bold text-amber-400 mb-2 tracking-wider">🌊 전체 흐름</h4>
+                        <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800 text-sm text-slate-200 leading-relaxed">{era.flow}</div>
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-amber-400 mb-3 tracking-wider flex items-center gap-1"><Icon.Lightbulb className="w-3.5 h-3.5" /> 암기팁 · 별별 한국사 스타일</h4>
+                        <div className="space-y-3">
+                          {era.tips.map((tip, idx) => (
+                            <div key={idx} className="bg-gradient-to-br from-amber-950/30 to-slate-950/50 border border-amber-500/20 rounded-lg p-4">
+                              <div className="flex items-start gap-3">
+                                <div className="w-6 h-6 rounded-full bg-amber-500 text-slate-950 text-xs font-black flex items-center justify-center shrink-0 mt-0.5">{idx + 1}</div>
+                                <div className="flex-1"><div className="font-bold text-amber-200 mb-1">{tip.title}</div><div className="text-sm text-slate-300 leading-relaxed">{tip.body}</div></div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <button onClick={() => { setActiveTab('quiz'); setSelectedEraQuiz(era.id); setActiveQuestion(null); }} className="mt-5 w-full py-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-medium text-sm transition-colors flex items-center justify-center gap-2">이 시대 기출문제 풀어보기 <Icon.ChevronRight className="w-4 h-4" /></button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {activeTab === 'quiz' && (
+          <div className="space-y-4">
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-4">
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => { setSelectedEraQuiz('all'); setActiveQuestion(null); }} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${selectedEraQuiz === 'all' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>전체 ({QUESTIONS.length})</button>
+                {ERAS.map(era => {
+                  const count = QUESTIONS.filter(q => q.era === era.id).length;
+                  if (count === 0) return null;
+                  return <button key={era.id} onClick={() => { setSelectedEraQuiz(era.id); setActiveQuestion(null); }} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${selectedEraQuiz === era.id ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}>{era.icon} {era.name} ({count})</button>;
+                })}
+              </div>
+            </div>
+
+            {!activeQuestion ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {filteredQuestions.map((q, idx) => {
+                  const result = quizResults[q.id];
+                  return (
+                    <button key={q.id} onClick={() => { setActiveQuestion(q); setSelectedAnswer(null); }} className="text-left p-4 bg-slate-900/50 border border-slate-800 hover:border-amber-500/40 rounded-xl transition-all group">
+                      <div className="flex items-start justify-between gap-3 mb-2">
+                        <div className="text-xs text-amber-400 font-semibold">{getEraIcon(q.era)} 문제 {idx + 1}</div>
+                        {result && <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${result.correct ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>{result.correct ? <Icon.Check className="w-3 h-3" /> : <Icon.X className="w-3 h-3" />}</div>}
+                      </div>
+                      <div className="text-sm text-slate-200 line-clamp-2 group-hover:text-white transition-colors">{q.question.split('\n')[0]}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+                <button onClick={() => { setActiveQuestion(null); setSelectedAnswer(null); }} className="text-xs text-slate-400 hover:text-amber-400 mb-4 flex items-center gap-1">← 문제 목록으로</button>
+                <div className="text-xs text-amber-400 font-semibold mb-3">{getEraIcon(activeQuestion.era)} {getEraName(activeQuestion.era)}</div>
+                <div className="text-base text-slate-100 mb-6 whitespace-pre-line leading-relaxed">{activeQuestion.question}</div>
+                <div className="space-y-2 mb-6">
+                  {activeQuestion.options.map((opt, idx) => {
+                    const isSelected = selectedAnswer === idx;
+                    const isCorrect = idx === activeQuestion.answer;
+                    const showResult = selectedAnswer !== null;
+                    return (
+                      <button key={idx} onClick={() => selectedAnswer === null && submitAnswer(activeQuestion, idx)} disabled={selectedAnswer !== null}
+                        className={`w-full text-left p-4 rounded-lg border transition-all flex items-start gap-3 ${showResult && isCorrect ? 'bg-emerald-500/10 border-emerald-500/50' : showResult && isSelected && !isCorrect ? 'bg-rose-500/10 border-rose-500/50' : isSelected ? 'bg-amber-500/10 border-amber-500/50' : 'bg-slate-950/50 border-slate-800 hover:border-slate-700'}`}>
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${showResult && isCorrect ? 'bg-emerald-500 text-slate-950' : showResult && isSelected && !isCorrect ? 'bg-rose-500 text-slate-950' : 'bg-slate-800 text-slate-400'}`}>{idx + 1}</div>
+                        <div className="flex-1 text-sm">{opt}</div>
+                        {showResult && isCorrect && <Icon.Check className="w-5 h-5 text-emerald-400 shrink-0" />}
+                        {showResult && isSelected && !isCorrect && <Icon.X className="w-5 h-5 text-rose-400 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedAnswer !== null && (
+                  <div className={`rounded-lg p-5 border ${selectedAnswer === activeQuestion.answer ? 'bg-emerald-950/30 border-emerald-500/30' : 'bg-rose-950/30 border-rose-500/30'}`}>
+                    <div className={`flex items-center gap-2 font-bold mb-3 ${selectedAnswer === activeQuestion.answer ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {selectedAnswer === activeQuestion.answer ? <><Icon.Check className="w-5 h-5" /> 정답입니다!</> : <><Icon.X className="w-5 h-5" /> 아쉬워요. 정답은 {activeQuestion.answer + 1}번</>}
+                    </div>
+                    <div className="text-sm text-slate-200 leading-relaxed"><span className="text-amber-400 font-semibold">💡 해설: </span>{activeQuestion.explanation}</div>
+                    {selectedAnswer !== activeQuestion.answer && <div className="mt-3 text-xs text-rose-300/80">ⓘ 이 문제는 자동으로 오답노트에 추가되었어요</div>}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'notes' && (
+          <div className="space-y-6">
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+              <h2 className="text-lg font-bold mb-4 flex items-center gap-2"><Icon.Swords className="w-5 h-5 text-amber-400" />헷갈리는 개념 비교 정리</h2>
+              <div className="space-y-3">
+                {COMPARISONS.map(cmp => (
+                  <div key={cmp.id} className="bg-slate-950/50 border border-slate-800 rounded-xl overflow-hidden">
+                    <div className="px-4 py-2.5 bg-slate-900/80 border-b border-slate-800"><div className="text-sm font-bold text-amber-300">⚖️ {cmp.title}</div></div>
+                    {cmp.items.map((item, idx) => (
+                      <div key={idx} className="grid grid-cols-2 divide-x divide-slate-800">
+                        <div className="p-4"><div className="text-xs font-bold text-blue-400 mb-1.5">{item.left}</div><div className="text-xs text-slate-300 leading-relaxed">{item.leftDesc}</div></div>
+                        <div className="p-4"><div className="text-xs font-bold text-rose-400 mb-1.5">{item.right}</div><div className="text-xs text-slate-300 leading-relaxed">{item.rightDesc}</div></div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-6">
+              <h2 className="text-lg font-bold mb-4 flex items-center gap-2"><Icon.AlertCircle className="w-5 h-5 text-amber-400" />내 오답노트</h2>
+              <div className="mb-4 flex gap-2">
+                <input type="text" value={newNote} onChange={e => setNewNote(e.target.value)} onKeyDown={e => e.key === 'Enter' && addManualNote()} placeholder="헷갈리는 개념이나 외울 내용을 메모해보세요..." className="flex-1 px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500/50" />
+                <button onClick={addManualNote} className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold rounded-lg transition-colors flex items-center gap-1"><Icon.Plus className="w-4 h-4" /> 추가</button>
+              </div>
+              {wrongNotes.length === 0 ? (
+                <div className="text-center py-12 text-slate-500"><Icon.FileText className="w-12 h-12 mx-auto mb-3 opacity-30" /><p className="text-sm">아직 오답노트가 비어있어요</p><p className="text-xs mt-1">기출문제를 풀거나 직접 메모를 추가해보세요!</p></div>
+              ) : (
+                <div className="space-y-2">
+                  {wrongNotes.map(note => (
+                    <div key={note.id} className={`p-4 rounded-lg border ${note.type === 'auto' ? 'bg-rose-950/20 border-rose-500/20' : 'bg-slate-950/50 border-slate-800'}`}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1.5">
+                            {note.type === 'auto' ? <span className="text-xs px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-medium">{getEraIcon(note.era)} 자동 · {getEraName(note.era)}</span> : <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-medium">✏️ 메모</span>}
+                          </div>
+                          <div className="text-sm text-slate-200 mb-1">{note.content}</div>
+                          {note.explanation && <div className="text-xs text-slate-400 mt-2 leading-relaxed border-l-2 border-amber-500/30 pl-3">💡 {note.explanation}</div>}
+                        </div>
+                        <button onClick={() => deleteNote(note.id)} className="text-slate-600 hover:text-rose-400 transition-colors shrink-0"><Icon.Trash className="w-4 h-4" /></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="border-t border-slate-800 mt-12 py-6 text-center text-xs text-slate-600">
+        <p>한국사능력검정시험 D-30 스터디 · 끝까지 화이팅하세요! 🔥</p>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
